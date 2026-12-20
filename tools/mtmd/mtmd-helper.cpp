@@ -958,6 +958,11 @@ struct mtmd_helper_video : mtmd_helper_video_seq {
             return false;
         }
 
+        // containers like WebM/VP9-in-MP4 may omit nb_frames while providing stream/format duration
+        if (src.n_frames <= 0 && src.duration > 0.0f && src.fps > 0.0f) {
+            src.n_frames = (int32_t) std::nearbyint((double) src.duration * (double) src.fps);
+        }
+
         mtmd_video_config cfg{MTMD_VIDEO_TEMPLATE_DEFAULT, 0.0f, 0, 0, 0};
         if (use_video_config) {
             cfg = mtmd_get_video_config(mctx, src.width, src.height, src.n_frames, src.fps);
